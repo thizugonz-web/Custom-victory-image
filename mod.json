@@ -46,8 +46,8 @@
 			"type": "string",
 			"name": "Estilo de animacion",
 			"description": "Elige como aparece la imagen al completar el nivel.",
-			"default": "Rebote",
-			"one-of": [ "Rebote", "Zoom Giro", "Desde Abajo", "Sin Animacion" ]
+			"default": "Doggie Phonk",
+			"one-of": [ "Doggie Phonk", "Rebote", "Zoom Giro", "Desde Abajo", "Sin Animacion" ]
 		},
 		"image-scale": {
 			"type": "float",
