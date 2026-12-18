@@ -1,35 +1,63 @@
 #include <Geode/Geode.hpp>
-#include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/EndLevelLayer.hpp>
 
 using namespace geode::prelude;
 
-class $modify(VictoryImagePlayLayer, PlayLayer) {
-    void levelComplete() {
-        PlayLayer::levelComplete();
+namespace {
+    std::filesystem::path prepareInternalFile(std::string const& settingKey, std::string const& targetName) {
+        auto rawStr = Mod::get()->getSettingValue<std::string>(settingKey);
+        if (rawStr.empty()) return {};
 
-        if (this->m_isPracticeMode || this->m_isTestMode) {
+        std::filesystem::path srcPath(rawStr);
+        auto saveDir = Mod::get()->getSaveDir();
+        std::error_code ec;
+        std::filesystem::create_directories(saveDir, ec);
+
+        auto ext = srcPath.extension().string();
+        if (ext.empty()) ext = (settingKey == "image-path") ? ".png" : ".mp3";
+        auto destPath = saveDir / (targetName + ext);
+
+        if (std::filesystem::exists(srcPath, ec)) {
+            std::filesystem::copy_file(srcPath, destPath, std::filesystem::copy_options::overwrite_existing, ec);
+            if (!ec && std::filesystem::exists(destPath, ec)) {
+                return destPath;
+            }
+            return srcPath;
+        }
+
+        if (std::filesystem::exists(destPath, ec)) {
+            return destPath;
+        }
+        return {};
+    }
+}
+
+class $modify(VictoryEndLevelLayer, EndLevelLayer) {
+    void customSetup() {
+        EndLevelLayer::customSetup();
+
+        auto pl = PlayLayer::get();
+        if (pl && (pl->m_isPracticeMode || pl->m_isTestMode)) {
             return;
         }
 
-        auto imagePathStr = Mod::get()->getSettingValue<std::string>("image-path");
-        auto soundPathStr = Mod::get()->getSettingValue<std::string>("sound-path");
+        auto imagePath = prepareInternalFile("image-path", "victory_img");
+        auto soundPath = prepareInternalFile("sound-path", "victory_snd");
         auto animStyle = Mod::get()->getSettingValue<std::string>("animation-style");
         float userScale = static_cast<float>(Mod::get()->getSettingValue<double>("image-scale"));
 
-        std::filesystem::path imagePath(imagePathStr);
-        std::filesystem::path soundPath(soundPathStr);
-
-        std::error_code ec;
-        if (!soundPath.empty() && std::filesystem::exists(soundPath, ec)) {
+        if (!soundPath.empty()) {
             FMODAudioEngine::sharedEngine()->playEffect(soundPath.string());
         }
 
-        if (imagePath.empty() || !std::filesystem::exists(imagePath, ec)) {
+        if (imagePath.empty()) {
+            Notification::create("No se encontro la imagen PNG", NotificationIcon::Error)->show();
             return;
         }
 
         auto sprite = CCSprite::create(imagePath.string().c_str());
         if (!sprite) {
+            Notification::create("Error al cargar el PNG (verifica que sea PNG valido)", NotificationIcon::Error)->show();
             return;
         }
 
@@ -40,7 +68,7 @@ class $modify(VictoryImagePlayLayer, PlayLayer) {
 
         auto centerPos = ccp(winSize.width / 2.f, winSize.height / 2.f + 20.f);
         sprite->setPosition(centerPos);
-        sprite->setZOrder(500);
+        sprite->setZOrder(999);
         this->addChild(sprite);
 
         if (animStyle == "Doggie Phonk") {
