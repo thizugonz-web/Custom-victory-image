@@ -11,10 +11,13 @@ class $modify(VictoryImagePlayLayer, PlayLayer) {
             return;
         }
 
-        auto imagePath = Mod::get()->getSettingValue<std::filesystem::path>("image-path");
-        auto soundPath = Mod::get()->getSettingValue<std::filesystem::path>("sound-path");
+        auto imagePathStr = Mod::get()->getSettingValue<std::string>("image-path");
+        auto soundPathStr = Mod::get()->getSettingValue<std::string>("sound-path");
         auto animStyle = Mod::get()->getSettingValue<std::string>("animation-style");
         float userScale = static_cast<float>(Mod::get()->getSettingValue<double>("image-scale"));
+
+        std::filesystem::path imagePath(imagePathStr);
+        std::filesystem::path soundPath(soundPathStr);
 
         std::error_code ec;
         if (!soundPath.empty() && std::filesystem::exists(soundPath, ec)) {
