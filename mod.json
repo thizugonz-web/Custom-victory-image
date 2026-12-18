@@ -1,0 +1,61 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"android": "2.2091",
+		"win": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "thizugonz.custom_victory_image",
+	"name": "Custom Victory Image",
+	"version": "v1.0.0",
+	"developer": "thizugonz",
+	"description": "Muestra tu propia imagen PNG animada y sonido al completar un nivel.",
+	"settings": {
+		"image-path": {
+			"type": "file",
+			"name": "Imagen PNG de victoria",
+			"description": "Selecciona una imagen .png de tu dispositivo.",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "Imagenes PNG",
+						"files": [ "*.png" ]
+					}
+				]
+			}
+		},
+		"sound-path": {
+			"type": "file",
+			"name": "Sonido de victoria (opcional)",
+			"description": "Selecciona un archivo .mp3, .ogg o .wav para reproducir al ganar.",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "Archivos de audio",
+						"files": [ "*.mp3", "*.ogg", "*.wav" ]
+					}
+				]
+			}
+		},
+		"animation-style": {
+			"type": "string",
+			"name": "Estilo de animacion",
+			"description": "Elige como aparece la imagen al completar el nivel.",
+			"default": "Rebote",
+			"one-of": [ "Rebote", "Zoom Giro", "Desde Abajo", "Sin Animacion" ]
+		},
+		"image-scale": {
+			"type": "float",
+			"name": "Tamano de la imagen",
+			"description": "Escala de la imagen en pantalla (1.0 = normal).",
+			"default": 1.0,
+			"min": 0.2,
+			"max": 3.0
+		}
+	}
+}
